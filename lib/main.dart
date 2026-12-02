@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'subject_search_screen.dart';
 
 void main() {
   runApp(const StudyMateApp());
@@ -48,7 +49,7 @@ class WelcomeScreen extends StatelessWidget {
             const SizedBox(height: 30),
             ElevatedButton(
               onPressed: () {
-                print('Student button tapped');
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const SubjectSearchScreen(),) ,);
               },
               child: const Text('Start as Student'),
             ),
