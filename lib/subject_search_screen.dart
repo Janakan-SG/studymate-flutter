@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'my_files_screen.dart';
 
 class SubjectSearchScreen extends StatefulWidget {
   const SubjectSearchScreen({super.key});
@@ -95,6 +96,20 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Search Subjects'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.folder),
+            onPressed: (){
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const MyFilesScreen(),
+                ),
+              );
+            },
+            tooltip: 'My Files',
+          )
+        ]
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
