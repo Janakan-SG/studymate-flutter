@@ -7,7 +7,7 @@ class MyFilesScreen  extends StatefulWidget {
   State<MyFilesScreen> createState() => _MyFilesScreenState();
 }
 
-class _MyFilesScreenState extends State<_MyFilesScreen> {
+class _MyFilesScreenState extends State<MyFilesScreen> {
   final List<Map<String, String>> _downloadedFiles = [
     {
       'title': 'Biology 101',
@@ -38,7 +38,7 @@ class _MyFilesScreenState extends State<_MyFilesScreen> {
       _downloadedFiles.removeAt(index);
     });
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('File Delted'), duration: Duration(seconds: 2),),);
+      content: Text('File Deleted'), duration: Duration(seconds: 2),),);
   }
 
   void _openFile(Map<String, String> file) {
