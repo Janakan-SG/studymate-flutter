@@ -10,16 +10,10 @@ import 'firebase_options.dart';
 import 'state/study_controller.dart';
 
 Future<void> main() async {
-  // 1. Initialize Flutter bindings
   WidgetsFlutterBinding.ensureInitialized();
-
-  // 2. Initialize Hive (local database for offline notes/tasks)
   await Hive.initFlutter();
 
-  // 3. Open the local store
   final localStore = await LocalStore.open();
-
-  // 4. Try to initialize Firebase (online features)
   StudyCloudService? cloudService;
   String? cloudMessage;
 
@@ -29,11 +23,9 @@ Future<void> main() async {
     );
     cloudService = StudyCloudService();
   } catch (_) {
-    // Firebase not configured — app will work offline
     cloudMessage = 'Firebase not configured. Offline mode active.';
   }
 
-  // 5. Run the app with state management
   runApp(
     ChangeNotifierProvider(
       create: (_) => StudyController(
