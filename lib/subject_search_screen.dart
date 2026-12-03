@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'my_files_screen.dart';
+import 'study_notes_screen.dart';
 
 class SubjectSearchScreen extends StatefulWidget {
   const SubjectSearchScreen({super.key});
@@ -108,6 +109,17 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
               );
             },
             tooltip: 'My Files',
+          ),
+          IconButton(
+            icon: const Icon(Icons.note),
+            onPressed:(){
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:(_) => const StudyNotesScreen(),
+                )
+              );
+            }
           )
         ]
       ),

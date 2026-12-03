@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'subject_search_screen.dart';
+import 'teacher_dashboard_screen.dart';
 
 void main() {
   runApp(const StudyMateApp());
@@ -56,7 +57,12 @@ class WelcomeScreen extends StatelessWidget {
             const SizedBox(height: 10),
             OutlinedButton(
               onPressed: () {
-                print('Teacher button tapped');
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const TeacherDashboardScreen(),
+                  ),
+                );
               },
               child: const Text('Teacher Access'),
             ),
