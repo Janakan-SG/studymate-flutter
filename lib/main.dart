@@ -1,74 +1,47 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'subject_search_screen.dart';
-import 'teacher_dashboard_screen.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
 
-void main() {
-  runApp(const StudyMateApp());
-}
+import 'app.dart';
+import 'data/local_store.dart';
+import 'data/study_cloud_service.dart';
+import 'firebase_options.dart';
+import 'state/study_controller.dart';
 
-class StudyMateApp extends StatelessWidget {
-  const StudyMateApp({super.key});
+Future<void> main() async {
+  // 1. Initialize Flutter bindings
+  WidgetsFlutterBinding.ensureInitialized();
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'StudyMate',
-      debugShowCheckedModeBanner: false,
-      home: const WelcomeScreen(),
+  // 2. Initialize Hive (local database for offline notes/tasks)
+  await Hive.initFlutter();
+
+  // 3. Open the local store
+  final localStore = await LocalStore.open();
+
+  // 4. Try to initialize Firebase (online features)
+  StudyCloudService? cloudService;
+  String? cloudMessage;
+
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
     );
+    cloudService = StudyCloudService();
+  } catch (_) {
+    // Firebase not configured — app will work offline
+    cloudMessage = 'Firebase not configured. Offline mode active.';
   }
-}
 
-class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/images/app_logo.png',
-              width: 120,
-              height: 120,
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'StudyMate',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Welcome to your study companion',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const SubjectSearchScreen(),) ,);
-              },
-              child: const Text('Start as Student'),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const TeacherDashboardScreen(),
-                  ),
-                );
-              },
-              child: const Text('Teacher Access'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // 5. Run the app with state management
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => StudyController(
+        localStore: localStore,
+        cloudService: cloudService,
+        initialCloudMessage: cloudMessage,
+      )..loadLocalData(),
+      child: const StudyMateApp(),
+    ),
+  );
 }
