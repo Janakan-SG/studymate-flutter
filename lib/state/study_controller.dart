@@ -9,6 +9,7 @@ import '../data/study_cloud_service.dart';
 import '../models/study_note.dart';
 import '../models/study_subject.dart';
 import '../models/study_task.dart';
+import '../models/teacher_profile.dart';
 
 class StudyController extends ChangeNotifier {
   StudyController({

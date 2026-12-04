@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../models/study_subject.dart';
 import '../state/study_controller.dart';
+import 'subject_detail_screen.dart';
 
 class SubjectSearchScreen extends StatefulWidget {
   const SubjectSearchScreen({super.key});

@@ -7,6 +7,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/study_subject.dart';
+import '../models/teacher_profile.dart';
 
 class StudyCloudService {
   StudyCloudService({
@@ -29,14 +30,12 @@ class StudyCloudService {
 
   User? get currentUser => _auth.currentUser;
 
-  // Student: sign in anonymously
   Future<void> enterAsStudent() async {
     if (_auth.currentUser?.isAnonymous == true) return;
     if (_auth.currentUser != null) await _auth.signOut();
     await _auth.signInAnonymously();
   }
 
-  // Teacher: register via callable function
   Future<String> registerTeacher({
     required String name,
     required String subjectArea,
@@ -57,7 +56,6 @@ class StudyCloudService {
     return teacherId;
   }
 
-  // Teacher: sign in with Teacher ID + password
   Future<TeacherProfile> loginTeacher({
     required String teacherId,
     required String password,
@@ -81,7 +79,6 @@ class StudyCloudService {
     );
   }
 
-  // Search subjects (with optional teacher filter)
   Future<List<StudySubject>> searchSubjects({
     required String teacherId,
     required String titleQuery,
@@ -111,7 +108,6 @@ class StudyCloudService {
     return subjects;
   }
 
-  // Get teacher's own subjects
   Future<List<StudySubject>> teacherSubjects(String teacherId) async {
     final snapshot = await _firestore
         .collection('subjects')
@@ -123,7 +119,6 @@ class StudyCloudService {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   }
 
-  // Save/create a subject (teacher)
   Future<StudySubject> saveSubject({
     required TeacherProfile teacher,
     required String title,
@@ -212,7 +207,6 @@ class StudyCloudService {
     );
   }
 
-  // Delete a subject (teacher)
   Future<void> deleteSubject(StudySubject subject) async {
     if (subject.filePath.isNotEmpty) {
       await _storage.ref().child(subject.filePath).delete();
@@ -220,7 +214,6 @@ class StudyCloudService {
     await _firestore.collection('subjects').doc(subject.id).delete();
   }
 
-  // Download a subject file (student)
   Future<List<int>> downloadSubject(
       StudySubject subject, {
         required ValueChanged<double> onProgress,
