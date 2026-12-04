@@ -83,7 +83,7 @@ class WelcomeScreen extends StatelessWidget {
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 320),
                           child: const Text(
-                            'Organize subjects, study notes amd academic tasks '
+                            'Organize subjects, study notes and academic tasks '
                             'all in one smart place.',
                             textAlign: TextAlign.center,
                             style: TextStyle(

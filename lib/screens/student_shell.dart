@@ -78,7 +78,11 @@ class _StudentShellState extends State<StudentShell> {
         bottom: false,
         child: Column(
           children: [
-            _ShellHeader(title: 'Student Dashboard', subtitle: tab.subtitle),
+            _ShellHeader(
+              title: 'Student Dashboard',
+              subtitle: tab.subtitle,
+              onLogout: () => context.read<StudyController>().exitStudentMode(),
+            ),
             Expanded(child: tab.page),
           ],
         ),
@@ -114,10 +118,15 @@ class _StudentShellState extends State<StudentShell> {
 
 /// Logo beside a purple rounded card holding the screen title.
 class _ShellHeader extends StatelessWidget {
-  const _ShellHeader({required this.title, required this.subtitle});
+  const _ShellHeader({
+    required this.title,
+    required this.subtitle,
+    required this.onLogout,
+  });
 
   final String title;
   final String subtitle;
+  final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -135,28 +144,43 @@ class _ShellHeader extends StatelessWidget {
                 gradient: _shellGradient,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                            height: 1.2,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                      height: 1.2,
+                  IconButton(
+                    tooltip: 'Sign out of student mode',
+                    onPressed: onLogout,
+                    icon: const Icon(
+                      Icons.logout,
+                      color: Colors.white,
+                      size: 20,
                     ),
                   ),
                 ],

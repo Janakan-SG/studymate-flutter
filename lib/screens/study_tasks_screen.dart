@@ -40,7 +40,7 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
     );
 
     _clearControllers();
-    if (context.mounted) Navigator.pop(context);
+    if (mounted) Navigator.pop(context);
   }
 
   // UPDATE: Edit an existing task
@@ -64,13 +64,13 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
 
     _clearControllers();
     _dueDate = null;
-    if (context.mounted) Navigator.pop(context);
+    if (mounted) Navigator.pop(context);
   }
 
   // DELETE: Remove a task
   Future<void> _deleteTask(String id) async {
     await context.read<StudyController>().deleteTask(id);
-    if (context.mounted) {
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Task deleted'),
@@ -95,19 +95,6 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
   String _formatDate(DateTime? date) {
     if (date == null) return 'No due date';
     return '${date.day}/${date.month}/${date.year}';
-  }
-
-  // Pick due date
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _dueDate ?? DateTime.now(),
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
-    );
-    if (picked != null) {
-      setState(() => _dueDate = picked);
-    }
   }
 
   // Show add/edit form in a bottom sheet
@@ -154,15 +141,41 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
                   autofocus: true,
                 ),
                 const SizedBox(height: 16),
-                ListTile(
-                  leading: const Icon(Icons.calendar_today),
-                  title: const Text('Due date'),
-                  subtitle: Text(_formatDate(_dueDate)),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.calendar_month),
-                    onPressed: _pickDate,
-                  ),
-                  onTap: _pickDate,
+                StatefulBuilder(
+                  builder: (context, setTileState) {
+                    Future<void> pickDate() async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: _dueDate ?? DateTime.now(),
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime(2035),
+                      );
+                      if (picked == null || !mounted) return;
+                      setState(() => _dueDate = picked);
+                      setTileState(() {});
+                    }
+
+                    return ListTile(
+                      leading: const Icon(Icons.calendar_today),
+                      title: const Text('Due date'),
+                      subtitle: Text(_formatDate(_dueDate)),
+                      trailing: _dueDate == null
+                          ? IconButton(
+                              tooltip: 'Pick a due date',
+                              icon: const Icon(Icons.calendar_month),
+                              onPressed: pickDate,
+                            )
+                          : IconButton(
+                              tooltip: 'Clear due date',
+                              icon: const Icon(Icons.close),
+                              onPressed: () {
+                                setState(() => _dueDate = null);
+                                setTileState(() {});
+                              },
+                            ),
+                      onTap: pickDate,
+                    );
+                  },
                 ),
                 const SizedBox(height: 24),
                 Row(

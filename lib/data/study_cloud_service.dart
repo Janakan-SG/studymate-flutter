@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -73,8 +74,7 @@ class StudyCloudService {
       throw ArgumentError('Password must be at least 6 characters.');
     }
 
-    final teacherId =
-        'T-${1000 + DateTime.now().millisecondsSinceEpoch % 9000}';
+    final teacherId = _newTeacherId();
 
     try {
       // Start from a clean session so registration never inherits an old one.
@@ -318,15 +318,11 @@ class StudyCloudService {
   Future<void> logout() => _client.auth.signOut();
 
   String newLocalId() =>
-      '${DateTime.now().microsecondsSinceEpoch}_${_secureRandom(1 << 20)}';
+      '${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(1 << 20)}';
 
-  int _secureRandom(int max) {
-    final values = List<int>.generate(4, (_) => 0);
-    for (int i = 0; i < values.length; i++) {
-      values[i] = DateTime.now().millisecondsSinceEpoch.remainder(256);
-    }
-    return values.fold(0, (v, b) => (v * 256 + b)) % max;
-  }
+  /// Short, human-readable Teacher ID. Four random digits keep it easy to
+  /// type; a clash would surface as "account already exists" on sign up.
+  String _newTeacherId() => 'T-${1000 + Random.secure().nextInt(9000)}';
 
   static String _contentTypeFor(String fileType) => switch (fileType) {
     'PDF' => 'application/pdf',

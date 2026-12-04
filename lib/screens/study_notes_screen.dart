@@ -43,7 +43,7 @@ class _StudyNotesScreenState extends State<StudyNotesScreen> {
     );
 
     _clearControllers();
-    if (context.mounted) Navigator.pop(context);
+    if (mounted) Navigator.pop(context);
   }
 
   // UPDATE: Edit an existing note
@@ -68,13 +68,13 @@ class _StudyNotesScreenState extends State<StudyNotesScreen> {
 
     _clearControllers();
     _editingNote = null;
-    if (context.mounted) Navigator.pop(context);
+    if (mounted) Navigator.pop(context);
   }
 
   // DELETE: Remove a note
   Future<void> _deleteNote(String id) async {
     await context.read<StudyController>().deleteNote(id);
-    if (context.mounted) {
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Note deleted'),

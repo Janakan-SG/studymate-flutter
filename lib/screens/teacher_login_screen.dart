@@ -32,8 +32,7 @@ class _TeacherLoginScreenState extends State<TeacherLoginScreen> {
   final _regPasswordController = TextEditingController();
   final _regSchoolCodeController = TextEditingController();
 
-  bool _showPassword = false;
-  bool _showRegPassword = false;
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -44,6 +43,22 @@ class _TeacherLoginScreenState extends State<TeacherLoginScreen> {
     _regPasswordController.dispose();
     _regSchoolCodeController.dispose();
     super.dispose();
+  }
+
+  /// Removes Dart's internal prefixes so the snackbar shows a clean message.
+  String _friendlyError(Object error) {
+    var text = error.toString();
+    for (final prefix in [
+      'Bad state: ',
+      'Exception: ',
+      'Invalid argument(s): ',
+    ]) {
+      if (text.startsWith(prefix)) {
+        text = text.substring(prefix.length);
+        break;
+      }
+    }
+    return text;
   }
 
   Future<void> _login() async {
@@ -75,7 +90,10 @@ class _TeacherLoginScreenState extends State<TeacherLoginScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(_friendlyError(e)),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -140,7 +158,6 @@ class _TeacherLoginScreenState extends State<TeacherLoginScreen> {
       _regSubjectController.clear();
       _regPasswordController.clear();
       _regSchoolCodeController.clear();
-      setState(() => _showRegPassword = false);
 
       // Show the generated Teacher ID so it can be copied and saved.
       await showDialog<void>(
@@ -203,7 +220,10 @@ class _TeacherLoginScreenState extends State<TeacherLoginScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(_friendlyError(e)),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -211,109 +231,115 @@ class _TeacherLoginScreenState extends State<TeacherLoginScreen> {
 
   // Show registration popup dialog
   void _showRegisterDialog() {
-    setState(() => _showRegPassword = false);
+    var obscureRegPassword = true;
 
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
-          decoration: BoxDecoration(
-            gradient: _cardGradient,
-            borderRadius: BorderRadius.circular(28),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 24,
           ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/images/app_logo.png',
-                  width: 72,
-                  height: 72,
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'StudyMate',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.black,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+            decoration: BoxDecoration(
+              gradient: _cardGradient,
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/images/app_logo.png',
+                    width: 72,
+                    height: 72,
                   ),
-                ),
-                const SizedBox(height: 22),
-                _AuthField(
-                  controller: _regNameController,
-                  hint: 'Full Name',
-                  icon: Icons.person,
-                ),
-                const SizedBox(height: 14),
-                _AuthField(
-                  controller: _regPasswordController,
-                  hint: 'Password',
-                  icon: Icons.lock,
-                  obscure: _showRegPassword,
-                  onToggleObscure: () =>
-                      setState(() => _showRegPassword = !_showRegPassword),
-                ),
-                const SizedBox(height: 14),
-                _AuthField(
-                  controller: _regSubjectController,
-                  hint: 'Subject area',
-                  icon: Icons.menu_book,
-                ),
-                const SizedBox(height: 14),
-                _AuthField(
-                  controller: _regSchoolCodeController,
-                  hint: 'School Code',
-                  icon: Icons.school,
-                ),
-                const SizedBox(height: 22),
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'StudyMate',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.black,
                     ),
-                    const Spacer(),
-                    SizedBox(
-                      width: 136,
-                      height: 44,
-                      child: FilledButton(
-                        onPressed: _register,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFE7C5F0),
-                          foregroundColor: Colors.black,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                  ),
+                  const SizedBox(height: 22),
+                  _AuthField(
+                    controller: _regNameController,
+                    hint: 'Full Name',
+                    icon: Icons.person,
+                  ),
+                  const SizedBox(height: 14),
+                  _AuthField(
+                    controller: _regPasswordController,
+                    hint: 'Password',
+                    icon: Icons.lock,
+                    obscure: obscureRegPassword,
+                    onToggleObscure: () => setDialogState(
+                      () => obscureRegPassword = !obscureRegPassword,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _AuthField(
+                    controller: _regSubjectController,
+                    hint: 'Subject area',
+                    icon: Icons.menu_book,
+                  ),
+                  const SizedBox(height: 14),
+                  _AuthField(
+                    controller: _regSchoolCodeController,
+                    hint: 'School Code',
+                    icon: Icons.school,
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
                         child: const Text(
-                          'Register',
+                          'Cancel',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const Spacer(),
+                      SizedBox(
+                        width: 136,
+                        height: 44,
+                        child: FilledButton(
+                          onPressed: _register,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFFE7C5F0),
+                            foregroundColor: Colors.black,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Register',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -376,9 +402,10 @@ class _TeacherLoginScreenState extends State<TeacherLoginScreen> {
                           controller: _passwordController,
                           hint: 'Password',
                           icon: Icons.lock,
-                          obscure: _showPassword,
-                          onToggleObscure: () =>
-                              setState(() => _showPassword = !_showPassword),
+                          obscure: _obscurePassword,
+                          onToggleObscure: () => setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
                         ),
                         const SizedBox(height: 24),
                         SizedBox(

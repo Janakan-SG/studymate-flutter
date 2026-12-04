@@ -15,12 +15,13 @@ class StudyTask {
     String? id,
     String? title,
     DateTime? dueDate,
+    bool clearDueDate = false,
     bool? isDone,
   }) {
     return StudyTask(
       id: id ?? this.id,
       title: title ?? this.title,
-      dueDate: dueDate ?? this.dueDate,
+      dueDate: clearDueDate ? null : (dueDate ?? this.dueDate),
       isDone: isDone ?? this.isDone,
     );
   }

@@ -135,6 +135,7 @@ class MyFilesScreen extends StatelessWidget {
     if (await file.exists()) {
       await OpenFilex.open(download.localFilePath);
     } else {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('File not found on device'),
@@ -169,6 +170,7 @@ class MyFilesScreen extends StatelessWidget {
 
     if (confirmed == true && context.mounted) {
       await controller.removeDownload(download);
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('File deleted'),
