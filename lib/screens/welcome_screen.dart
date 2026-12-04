@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/study_controller.dart';
+import 'teacher_login_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -35,8 +36,9 @@ class WelcomeScreen extends StatelessWidget {
             const SizedBox(height: 10),
             OutlinedButton(
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Teacher login - Coming Soon')),
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TeacherLoginScreen()),
                 );
               },
               child: const Text('Teacher Access'),
