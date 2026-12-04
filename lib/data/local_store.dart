@@ -14,8 +14,8 @@ class LocalStore {
     required Box<String> tasksBox,
     required Box<String> downloadsBox,
   }) : _notesBox = notesBox,
-        _tasksBox = tasksBox,
-        _downloadsBox = downloadsBox;
+       _tasksBox = tasksBox,
+       _downloadsBox = downloadsBox;
 
   final Box<String> _notesBox;
   final Box<String> _tasksBox;

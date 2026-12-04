@@ -1,39 +1,56 @@
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/supabase_config.dart';
 import '../models/study_subject.dart';
 import '../models/teacher_profile.dart';
 
+/// All online data lives in Supabase:
+///  - Auth        -> teacher accounts (Teacher ID is turned into an email)
+///  - Postgres    -> teachers + subjects tables
+///  - Storage     -> uploaded study files
 class StudyCloudService {
-  StudyCloudService({
-    FirebaseAuth? auth,
-    FirebaseFirestore? firestore,
-    FirebaseStorage? storage,
-    FirebaseFunctions? functions,
-  }) : _auth = auth ?? FirebaseAuth.instance,
-        _firestore = firestore ?? FirebaseFirestore.instance,
-        _storage = storage ?? FirebaseStorage.instance,
-        _functions = functions ?? FirebaseFunctions.instance;
+  StudyCloudService({SupabaseClient? client})
+    : _client = client ?? Supabase.instance.client;
 
   static const maxFileSizeBytes = 20 * 1024 * 1024;
   static const allowedExtensions = {'pdf', 'ppt', 'pptx', 'doc', 'docx'};
 
-  final FirebaseAuth _auth;
-  final FirebaseFirestore _firestore;
-  final FirebaseStorage _storage;
-  final FirebaseFunctions _functions;
+  static const _emailDomain = '@studymate.app';
 
-  User? get currentUser => _auth.currentUser;
+  final SupabaseClient _client;
+
+  SupabaseClient get client => _client;
+
+  /// Supabase Auth needs an email, so a Teacher ID becomes a stable one:
+  /// "T-4821" -> "t4821@studymate.app".
+  String _authEmailFor(String teacherId) {
+    final authId = teacherId.trim().toLowerCase().replaceAll(
+      RegExp(r'[^a-z0-9]'),
+      '',
+    );
+    return '$authId$_emailDomain';
+  }
+
+  String _friendlyAuthError(String message) {
+    final lower = message.toLowerCase();
+    if (lower.contains('already registered') ||
+        lower.contains('already been registered')) {
+      return 'That account already exists. Please sign in instead.';
+    }
+    if (lower.contains('invalid login credentials')) {
+      return 'Incorrect Teacher ID or password.';
+    }
+    return message;
+  }
 
   Future<void> enterAsStudent() async {
-    if (_auth.currentUser?.isAnonymous == true) return;
-    if (_auth.currentUser != null) await _auth.signOut();
-    await _auth.signInAnonymously();
+    // Students browse public data; no account is required.
+    if (_client.auth.currentUser != null) {
+      await _client.auth.signOut();
+    }
   }
 
   Future<String> registerTeacher({
@@ -42,18 +59,64 @@ class StudyCloudService {
     required String password,
     required String schoolCode,
   }) async {
-    final callable = _functions.httpsCallable('registerTeacher');
-    final response = await callable.call<Map<String, dynamic>>({
-      'name': name.trim(),
-      'subjectArea': subjectArea.trim(),
-      'password': password,
-      'schoolCode': schoolCode.trim(),
-    });
-    final teacherId = response.data['teacherId'];
-    if (teacherId is! String || teacherId.isEmpty) {
-      throw StateError('The registration service did not return a Teacher ID.');
+    final cleanName = name.trim();
+    final cleanSubject = subjectArea.trim();
+    final cleanSchoolCode = schoolCode.trim().toUpperCase();
+
+    if (cleanName.isEmpty ||
+        cleanSubject.isEmpty ||
+        password.isEmpty ||
+        cleanSchoolCode.isEmpty) {
+      throw ArgumentError('All fields are required.');
     }
-    return teacherId;
+    if (password.length < 6) {
+      throw ArgumentError('Password must be at least 6 characters.');
+    }
+
+    final teacherId =
+        'T-${1000 + DateTime.now().millisecondsSinceEpoch % 9000}';
+
+    try {
+      // Start from a clean session so registration never inherits an old one.
+      if (_client.auth.currentUser != null) {
+        await _client.auth.signOut();
+      }
+
+      final response = await _client.auth.signUp(
+        email: _authEmailFor(teacherId),
+        password: password,
+      );
+      final user = response.user;
+      if (user == null) {
+        throw StateError(
+          'Could not create the teacher account. Please try again.',
+        );
+      }
+      if (response.session == null) {
+        throw StateError(
+          'Turn off "Confirm email" in Supabase (Authentication > Providers '
+          '> Email) so registration can sign in straight away.',
+        );
+      }
+
+      await _client.from('teachers').insert({
+        'id': user.id,
+        'teacher_id': teacherId,
+        'name': cleanName,
+        'subject_area': cleanSubject,
+        'school_code': cleanSchoolCode,
+      });
+
+      // Registration must not log the teacher in automatically.
+      await _client.auth.signOut();
+      return teacherId;
+    } on AuthException catch (e) {
+      await _client.auth.signOut();
+      throw StateError(_friendlyAuthError(e.message));
+    } on PostgrestException catch (e) {
+      await _client.auth.signOut();
+      throw StateError('Could not save the teacher profile: ${e.message}');
+    }
   }
 
   Future<TeacherProfile> loginTeacher({
@@ -61,21 +124,30 @@ class StudyCloudService {
     required String password,
   }) async {
     final displayId = teacherId.trim().toUpperCase();
-    final authId = displayId.replaceAll(RegExp(r'[^A-Z0-9]'), '');
-    await _auth.signInWithEmailAndPassword(
-      email: '$authId@yourapp.com',
-      password: password,
-    );
-    final snapshot = await _firestore.collection('teachers').doc(displayId).get();
-    final data = snapshot.data();
-    if (!snapshot.exists || data == null) {
-      await _auth.signOut();
+
+    try {
+      await _client.auth.signInWithPassword(
+        email: _authEmailFor(displayId),
+        password: password,
+      );
+    } on AuthException catch (e) {
+      throw StateError(_friendlyAuthError(e.message));
+    }
+
+    final row = await _client
+        .from('teachers')
+        .select()
+        .eq('teacher_id', displayId)
+        .maybeSingle();
+    if (row == null) {
+      await _client.auth.signOut();
       throw StateError('No teacher profile was found for that Teacher ID.');
     }
+
     return TeacherProfile(
-      teacherId: displayId,
-      name: (data['name'] as String?) ?? 'Teacher',
-      subjectArea: (data['subjectArea'] as String?) ?? '',
+      teacherId: (row['teacher_id'] as String?) ?? displayId,
+      name: (row['name'] as String?) ?? 'Teacher',
+      subjectArea: (row['subject_area'] as String?) ?? '',
     );
   }
 
@@ -83,40 +155,37 @@ class StudyCloudService {
     required String teacherId,
     required String titleQuery,
   }) async {
-    Query<Map<String, dynamic>> query =
-    _firestore.collection('subjects').limit(150);
-    if (teacherId.trim().isNotEmpty) {
-      query = _firestore
-          .collection('subjects')
-          .where('teacherId', isEqualTo: teacherId.trim().toUpperCase())
-          .limit(150);
-    }
+    final cleanTeacherId = teacherId.trim().toUpperCase();
+    final rows = cleanTeacherId.isEmpty
+        ? await _client
+              .from('subjects')
+              .select()
+              .order('updated_at', ascending: false)
+              .limit(150)
+        : await _client
+              .from('subjects')
+              .select()
+              .eq('teacher_id', cleanTeacherId)
+              .order('updated_at', ascending: false)
+              .limit(150);
 
-    final snapshot = await query.get();
-    final subjects =
-    snapshot.docs
-        .map((doc) => StudySubject.fromFirestore(doc.id, doc.data()))
+    final query = titleQuery.trim().toLowerCase();
+    return rows
+        .map(StudySubject.fromRow)
         .where(
           (subject) =>
-      titleQuery.trim().isEmpty ||
-          subject.title.toLowerCase().contains(
-            titleQuery.trim().toLowerCase(),
-          ),
-    )
-        .toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    return subjects;
+              query.isEmpty || subject.title.toLowerCase().contains(query),
+        )
+        .toList();
   }
 
   Future<List<StudySubject>> teacherSubjects(String teacherId) async {
-    final snapshot = await _firestore
-        .collection('subjects')
-        .where('teacherId', isEqualTo: teacherId)
-        .get();
-    return snapshot.docs
-        .map((doc) => StudySubject.fromFirestore(doc.id, doc.data()))
-        .toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final rows = await _client
+        .from('subjects')
+        .select()
+        .eq('teacher_id', teacherId)
+        .order('updated_at', ascending: false);
+    return rows.map(StudySubject.fromRow).toList();
   }
 
   Future<StudySubject> saveSubject({
@@ -128,6 +197,11 @@ class StudyCloudService {
     required String? replacementFileName,
     required int? replacementFileSize,
   }) async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      throw StateError('Sign in as a teacher to manage materials.');
+    }
+
     if (replacementFile != null) {
       final extension = (replacementFileName ?? '')
           .split('.')
@@ -142,9 +216,6 @@ class StudyCloudService {
     }
 
     final now = DateTime.now();
-    final document = existing == null
-        ? _firestore.collection('subjects').doc()
-        : _firestore.collection('subjects').doc(existing.id);
     var filePath = existing?.filePath ?? '';
     var fileUrl = existing?.fileUrl ?? '';
     var fileType = existing?.fileType ?? '';
@@ -156,15 +227,17 @@ class StudyCloudService {
         RegExp(r'[^a-zA-Z0-9._-]'),
         '_',
       );
-      filePath = 'subjects/${teacher.teacherId}/${document.id}/$name';
+      filePath =
+          'subjects/${teacher.teacherId}/${now.millisecondsSinceEpoch}_$name';
       fileType = name.split('.').last.toUpperCase();
       fileSizeBytes = replacementFileSize ?? await replacementFile.length();
-      final reference = _storage.ref().child(filePath);
-      await reference.putFile(
+      final storage = _client.storage.from(SupabaseConfig.bucket);
+      await storage.upload(
+        filePath,
         replacementFile,
-        SettableMetadata(contentType: _contentTypeFor(fileType)),
+        fileOptions: FileOptions(contentType: _contentTypeFor(fileType)),
       );
-      fileUrl = await reference.getDownloadURL();
+      fileUrl = storage.getPublicUrl(filePath);
       oldFilePath = existing?.filePath;
     }
 
@@ -172,77 +245,77 @@ class StudyCloudService {
       throw StateError('Choose a study file before saving the subject.');
     }
 
-    final createdAt = existing?.createdAt ?? now;
-    await document.set({
-      'teacherId': teacher.teacherId,
-      'teacherName': teacher.name,
+    final data = {
+      'owner_id': user.id,
+      'teacher_id': teacher.teacherId,
+      'teacher_name': teacher.name,
       'title': title.trim(),
       'description': description.trim(),
-      'fileUrl': fileUrl,
-      'filePath': filePath,
-      'fileType': fileType,
-      'fileSizeBytes': fileSizeBytes,
-      'createdAt': Timestamp.fromDate(createdAt),
-      'updatedAt': Timestamp.fromDate(now),
-    });
+      'file_url': fileUrl,
+      'file_path': filePath,
+      'file_type': fileType,
+      'file_size_bytes': fileSizeBytes,
+      'updated_at': now.toIso8601String(),
+    };
+
+    final Map<String, dynamic> saved;
+    if (existing == null) {
+      saved = await _client
+          .from('subjects')
+          .insert({...data, 'created_at': now.toIso8601String()})
+          .select()
+          .single();
+    } else {
+      saved = await _client
+          .from('subjects')
+          .update(data)
+          .eq('id', existing.id)
+          .select()
+          .single();
+    }
 
     if (oldFilePath != null &&
         oldFilePath.isNotEmpty &&
         oldFilePath != filePath) {
-      await _storage.ref().child(oldFilePath).delete();
+      try {
+        await _client.storage.from(SupabaseConfig.bucket).remove([oldFilePath]);
+      } catch (_) {
+        // The new file is saved; a stale old file should not fail the update.
+      }
     }
 
-    return StudySubject(
-      id: document.id,
-      teacherId: teacher.teacherId,
-      teacherName: teacher.name,
-      title: title.trim(),
-      description: description.trim(),
-      fileUrl: fileUrl,
-      filePath: filePath,
-      fileType: fileType,
-      fileSizeBytes: fileSizeBytes,
-      createdAt: createdAt,
-      updatedAt: now,
-    );
+    return StudySubject.fromRow(saved);
   }
 
   Future<void> deleteSubject(StudySubject subject) async {
     if (subject.filePath.isNotEmpty) {
-      await _storage.ref().child(subject.filePath).delete();
+      try {
+        await _client.storage.from(SupabaseConfig.bucket).remove([
+          subject.filePath,
+        ]);
+      } catch (_) {
+        // Remove the database record even if the stored file is already gone.
+      }
     }
-    await _firestore.collection('subjects').doc(subject.id).delete();
+    await _client.from('subjects').delete().eq('id', subject.id);
   }
 
   Future<List<int>> downloadSubject(
-      StudySubject subject, {
-        required ValueChanged<double> onProgress,
-      }) async {
+    StudySubject subject, {
+    required ValueChanged<double> onProgress,
+  }) async {
     if (subject.fileSizeBytes > maxFileSizeBytes) {
       throw StateError('This file is larger than the 20 MB download limit.');
     }
-    final directory = await Directory.systemTemp.createTemp('studymate_');
-    final tempFile = File(
-      '${directory.path}${Platform.pathSeparator}${subject.id}.${subject.fileType.toLowerCase()}',
-    );
-    final task = _storage.ref().child(subject.filePath).writeToFile(tempFile);
-    final subscription = task.snapshotEvents.listen((snapshot) {
-      if (snapshot.totalBytes > 0) {
-        onProgress(snapshot.bytesTransferred / snapshot.totalBytes);
-      }
-    });
-    try {
-      await task;
-      onProgress(1);
-      return await tempFile.readAsBytes();
-    } finally {
-      await subscription.cancel();
-      if (await tempFile.exists()) await tempFile.delete();
-      if (await directory.exists()) await directory.delete();
-    }
+    onProgress(0.1);
+    final bytes = await _client.storage
+        .from(SupabaseConfig.bucket)
+        .download(subject.filePath);
+    onProgress(1);
+    return bytes;
   }
 
-  Future<void> logout() => _auth.signOut();
+  Future<void> logout() => _client.auth.signOut();
 
   String newLocalId() =>
       '${DateTime.now().microsecondsSinceEpoch}_${_secureRandom(1 << 20)}';
@@ -258,11 +331,10 @@ class StudyCloudService {
   static String _contentTypeFor(String fileType) => switch (fileType) {
     'PDF' => 'application/pdf',
     'PPT' => 'application/vnd.ms-powerpoint',
-    'PPTX' =>
-    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'PPTX' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     'DOC' => 'application/msword',
     'DOCX' =>
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     _ => 'application/octet-stream',
   };
 }

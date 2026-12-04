@@ -18,10 +18,10 @@ class _StudentShellState extends State<StudentShell> {
   int _selectedIndex = 0;
 
   final List<Widget> _pages = [
-    const SubjectSearchScreen(),    // index 0 - Subjects
-    const MyFilesScreen(),          // index 1 - My Files
-    const StudyTasksScreen(),       // index 2 - Tasks
-    const StudyNotesScreen(),       // index 3 - Notes
+    const SubjectSearchScreen(), // index 0 - Subjects
+    const MyFilesScreen(), // index 1 - My Files
+    const StudyTasksScreen(), // index 2 - Tasks
+    const StudyNotesScreen(), // index 3 - Notes
   ];
 
   @override
@@ -49,7 +49,10 @@ class _StudentShellState extends State<StudentShell> {
           children: [
             const DrawerHeader(
               decoration: BoxDecoration(color: Color(0xFF6A4C93)),
-              child: Text('StudyMate', style: TextStyle(color: Colors.white, fontSize: 20)),
+              child: Text(
+                'StudyMate',
+                style: TextStyle(color: Colors.white, fontSize: 20),
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.logout),

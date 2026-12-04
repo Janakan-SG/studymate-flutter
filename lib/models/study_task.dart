@@ -36,8 +36,7 @@ class StudyTask {
     return StudyTask(
       id: data['id'] as String,
       title: data['title'] as String? ?? '',
-      dueDate:
-      data['dueDate'] != null
+      dueDate: data['dueDate'] != null
           ? DateTime.tryParse(data['dueDate'] as String)
           : null,
       isDone: (data['isDone'] as bool?) ?? false,

@@ -180,7 +180,9 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: task == null ? _addTask : () => _updateTask(task!),
+                        onPressed: task == null
+                            ? _addTask
+                            : () => _updateTask(task!),
                         child: Text(task == null ? 'Add' : 'Save'),
                       ),
                     ),
@@ -200,9 +202,7 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
     return Consumer<StudyController>(
       builder: (context, controller, child) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Study Tasks'),
-          ),
+          appBar: AppBar(title: const Text('Study Tasks')),
           body: controller.tasks.isEmpty
               ? _buildEmptyState()
               : _buildTasksList(controller.tasks),
@@ -220,18 +220,11 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.checklist_outlined,
-            size: 80,
-            color: Colors.grey,
-          ),
+          const Icon(Icons.checklist_outlined, size: 80, color: Colors.grey),
           const SizedBox(height: 20),
           const Text(
             'No tasks yet',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
           const Text(

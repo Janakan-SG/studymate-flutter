@@ -119,9 +119,8 @@ class _StudyNotesScreenState extends State<StudyNotesScreen> {
           child: SingleChildScrollView(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height -
-                    keyboardHeight -
-                    200,
+                maxHeight:
+                    MediaQuery.of(context).size.height - keyboardHeight - 200,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -196,9 +195,7 @@ class _StudyNotesScreenState extends State<StudyNotesScreen> {
     return Consumer<StudyController>(
       builder: (context, controller, child) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Study Notes'),
-          ),
+          appBar: AppBar(title: const Text('Study Notes')),
           body: controller.notes.isEmpty
               ? _buildEmptyState()
               : _buildNotesList(controller.notes),
@@ -216,18 +213,11 @@ class _StudyNotesScreenState extends State<StudyNotesScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.note_outlined,
-            size: 80,
-            color: Colors.grey,
-          ),
+          const Icon(Icons.note_outlined, size: 80, color: Colors.grey),
           const SizedBox(height: 20),
           const Text(
             'No notes yet',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
           const Text(
@@ -268,10 +258,7 @@ class _StudyNotesScreenState extends State<StudyNotesScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Updated: ${_formatDate(note.updatedAt)}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ],
               ),

@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class StudySubject {
   const StudySubject({
     required this.id,
@@ -39,25 +37,28 @@ class StudySubject {
 
   bool get hasFile => fileUrl.isNotEmpty && filePath.isNotEmpty;
 
-  factory StudySubject.fromFirestore(String id, Map<String, dynamic> data) {
+  factory StudySubject.fromRow(Map<String, dynamic> row) {
     DateTime dateFrom(Object? value) {
-      if (value is Timestamp) return value.toDate();
       if (value is DateTime) return value;
+      if (value is String) {
+        return DateTime.tryParse(value) ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+      }
       return DateTime.fromMillisecondsSinceEpoch(0);
     }
 
     return StudySubject(
-      id: id,
-      teacherId: (data['teacherId'] as String?) ?? '',
-      teacherName: (data['teacherName'] as String?) ?? 'Teacher',
-      title: (data['title'] as String?) ?? 'Untitled subject',
-      description: (data['description'] as String?) ?? '',
-      fileUrl: (data['fileUrl'] as String?) ?? '',
-      filePath: (data['filePath'] as String?) ?? '',
-      fileType: (data['fileType'] as String?) ?? 'FILE',
-      fileSizeBytes: (data['fileSizeBytes'] as num?)?.toInt() ?? 0,
-      createdAt: dateFrom(data['createdAt']),
-      updatedAt: dateFrom(data['updatedAt']),
+      id: row['id']?.toString() ?? '',
+      teacherId: (row['teacher_id'] as String?) ?? '',
+      teacherName: (row['teacher_name'] as String?) ?? 'Teacher',
+      title: (row['title'] as String?) ?? 'Untitled subject',
+      description: (row['description'] as String?) ?? '',
+      fileUrl: (row['file_url'] as String?) ?? '',
+      filePath: (row['file_path'] as String?) ?? '',
+      fileType: (row['file_type'] as String?) ?? 'FILE',
+      fileSizeBytes: (row['file_size_bytes'] as num?)?.toInt() ?? 0,
+      createdAt: dateFrom(row['created_at']),
+      updatedAt: dateFrom(row['updated_at']),
     );
   }
 
@@ -87,10 +88,10 @@ class StudySubject {
       fileType: data['fileType'] as String? ?? 'FILE',
       fileSizeBytes: data['fileSizeBytes'] as int? ?? 0,
       createdAt:
-      DateTime.tryParse(data['createdAt'] as String? ?? '') ??
+          DateTime.tryParse(data['createdAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       updatedAt:
-      DateTime.tryParse(data['updatedAt'] as String? ?? '') ??
+          DateTime.tryParse(data['updatedAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
@@ -120,9 +121,8 @@ class DownloadedSubject {
       ),
       localFilePath: data['localFilePath'] as String,
       downloadedAt:
-      DateTime.tryParse(data['downloadedAt'] as String? ?? '') ??
+          DateTime.tryParse(data['downloadedAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 }
-

@@ -28,7 +28,7 @@ class StudyNote {
       body: data['body'] as String? ?? '',
       subjectId: data['subjectId'] as String?,
       updatedAt:
-      DateTime.tryParse(data['updatedAt'] as String? ?? '') ??
+          DateTime.tryParse(data['updatedAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
     );
   }

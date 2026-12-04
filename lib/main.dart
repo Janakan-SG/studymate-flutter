@@ -1,12 +1,12 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'core/supabase_config.dart';
 import 'data/local_store.dart';
 import 'data/study_cloud_service.dart';
-import 'firebase_options.dart';
 import 'state/study_controller.dart';
 
 Future<void> main() async {
@@ -17,13 +17,23 @@ Future<void> main() async {
   StudyCloudService? cloudService;
   String? cloudMessage;
 
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+  if (SupabaseConfig.isConfigured) {
+    try {
+      await Supabase.initialize(
+        url: SupabaseConfig.url,
+        publishableKey: SupabaseConfig.publishableKey,
+      );
+      cloudService = StudyCloudService();
+      debugPrint('StudyMate: Supabase ready (${SupabaseConfig.url}).');
+    } catch (e) {
+      debugPrint('StudyMate: Supabase init failed -> $e');
+      cloudMessage = 'Cloud is unavailable right now. Offline mode active.';
+    }
+  } else {
+    cloudMessage = 'Cloud is not configured. Offline mode active.';
+    debugPrint(
+      'StudyMate: Supabase not configured. Fill lib/core/supabase_config.dart.',
     );
-    cloudService = StudyCloudService();
-  } catch (_) {
-    cloudMessage = 'Firebase not configured. Offline mode active.';
   }
 
   runApp(

@@ -46,9 +46,7 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
     final controller = context.watch<StudyController>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Search Subjects'),
-      ),
+      appBar: AppBar(title: const Text('Search Subjects')),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Column(
@@ -114,9 +112,7 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
                 controller.searchResults.isEmpty &&
                 controller.searchError == null)
               _buildRecentSearches(controller),
-            Expanded(
-              child: _buildResults(controller),
-            ),
+            Expanded(child: _buildResults(controller)),
           ],
         ),
       ),
@@ -149,7 +145,10 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
                 },
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF6A4C93).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
@@ -203,8 +202,10 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
             Icon(Icons.search_off, size: 64, color: Colors.grey),
             SizedBox(height: 12),
             Text('No subjects found', style: TextStyle(fontSize: 16)),
-            Text('Try a different title or Teacher ID',
-                style: TextStyle(fontSize: 13, color: Colors.grey)),
+            Text(
+              'Try a different title or Teacher ID',
+              style: TextStyle(fontSize: 13, color: Colors.grey),
+            ),
           ],
         ),
       );
@@ -214,20 +215,24 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
       itemBuilder: (context, index) {
         final subject = controller.searchResults[index];
         final alreadyDownloaded = controller.downloads.any(
-              (d) => d.subject.id == subject.id,
+          (d) => d.subject.id == subject.id,
         );
         return Card(
           child: ListTile(
             leading: const Icon(Icons.book, color: Color(0xFF6A4C93)),
-            title: Text(subject.title,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(
+              subject.title,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('by ${subject.teacherName}'),
                 if (subject.fileSizeBytes > 0)
-                  Text(subject.fileSizeDisplay,
-                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  Text(
+                    subject.fileSizeDisplay,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
               ],
             ),
             trailing: alreadyDownloaded

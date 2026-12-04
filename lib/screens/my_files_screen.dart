@@ -14,9 +14,7 @@ class MyFilesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Files'),
-      ),
+      appBar: AppBar(title: const Text('My Files')),
       body: Consumer<StudyController>(
         builder: (context, controller, child) {
           final downloads = controller.downloads;
@@ -36,34 +34,27 @@ class MyFilesScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.folder_off,
-            size: 80,
-            color: Colors.grey,
-          ),
+          const Icon(Icons.folder_off, size: 80, color: Colors.grey),
           const SizedBox(height: 20),
           const Text(
             'No downloaded files',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
           const Text(
             'Download subjects from the search screen to read them offline.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey,
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFileList(StudyController controller, List<DownloadedSubject> downloads) {
+  Widget _buildFileList(
+    StudyController controller,
+    List<DownloadedSubject> downloads,
+  ) {
     return ListView.builder(
       itemCount: downloads.length,
       itemBuilder: (context, index) {
@@ -97,10 +88,7 @@ class MyFilesScreen extends StatelessWidget {
                 Text('by ${download.subject.teacherName}'),
                 Text(
                   '${download.subject.fileType} • ${download.subject.fileSizeDisplay}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
               ],
             ),
@@ -114,7 +102,8 @@ class MyFilesScreen extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete, color: Colors.red),
-                  onPressed: () => _confirmDelete(context, controller, download),
+                  onPressed: () =>
+                      _confirmDelete(context, controller, download),
                   tooltip: 'Delete file',
                 ),
               ],
@@ -140,7 +129,10 @@ class MyFilesScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _openFile(BuildContext context, DownloadedSubject download) async {
+  Future<void> _openFile(
+    BuildContext context,
+    DownloadedSubject download,
+  ) async {
     final file = File(download.localFilePath);
     if (await file.exists()) {
       await OpenFilex.open(download.localFilePath);
@@ -155,7 +147,10 @@ class MyFilesScreen extends StatelessWidget {
   }
 
   Future<void> _confirmDelete(
-      BuildContext context, StudyController controller, DownloadedSubject download) async {
+    BuildContext context,
+    StudyController controller,
+    DownloadedSubject download,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(

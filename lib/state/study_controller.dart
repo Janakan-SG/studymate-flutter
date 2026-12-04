@@ -17,8 +17,8 @@ class StudyController extends ChangeNotifier {
     required StudyCloudService? cloudService,
     required String? initialCloudMessage,
   }) : _localStore = localStore,
-        _cloudService = cloudService,
-        cloudMessage = initialCloudMessage {
+       _cloudService = cloudService,
+       cloudMessage = initialCloudMessage {
     unawaited(_watchConnectivity());
   }
 
@@ -64,13 +64,13 @@ class StudyController extends ChangeNotifier {
 
   void _setConnectivity(List<ConnectivityResult> results) {
     final connected = results.any(
-          (result) => result != ConnectivityResult.none,
+      (result) => result != ConnectivityResult.none,
     );
     if (isOnline == connected) return;
     isOnline = connected;
     if (!connected) {
       cloudMessage =
-      'You are offline. Saved files, notes and tasks are still available.';
+          'You are offline. Saved files, notes and tasks are still available.';
     } else if (cloudConfigured) {
       cloudMessage = null;
     }
@@ -86,8 +86,7 @@ class StudyController extends ChangeNotifier {
         cloudMessage = null;
         authenticated = true;
       } catch (_) {
-        cloudMessage =
-        'Student browsing is unavailable right now. Your offline tools still work.';
+        cloudMessage = 'Student browsing is unavailable right now. Your offline tools still work.';
       }
     }
     notifyListeners();
@@ -101,9 +100,7 @@ class StudyController extends ChangeNotifier {
     searchError = null;
     if (!canUseCloud) {
       searchResults = [];
-      searchError = isOnline
-          ? 'Connect Firebase to search for teacher materials.'
-          : 'Search needs an internet connection. Try again when you are online.';
+      searchError = isOnline ? 'Online search is not available right now.' : 'Search needs an internet connection. Try again when you are online.';
       notifyListeners();
       return;
     }
@@ -120,7 +117,7 @@ class StudyController extends ChangeNotifier {
       _addRecentSearch(teacherId, titleQuery);
     } catch (_) {
       searchError =
-      'We could not load subjects. Check your connection and try again.';
+          'We could not load subjects. Check your connection and try again.';
       cloudMessage = searchError;
     } finally {
       isSearching = false;
@@ -161,7 +158,7 @@ class StudyController extends ChangeNotifier {
       cloudMessage = null;
     } catch (_) {
       cloudMessage =
-      'Download failed. Check your connection and retry the file.';
+          'Download failed. Check your connection and retry the file.';
       rethrow;
     } finally {
       downloadProgress = null;
@@ -342,7 +339,7 @@ class StudyController extends ChangeNotifier {
 
   String _newId() =>
       _cloudService?.newLocalId() ??
-          '${DateTime.now().microsecondsSinceEpoch}_${notes.length + tasks.length}';
+      '${DateTime.now().microsecondsSinceEpoch}_${notes.length + tasks.length}';
 
   void _addRecentSearch(String teacherId, String titleQuery) {
     final entry = StudySubject(
