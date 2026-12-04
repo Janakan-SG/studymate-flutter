@@ -44,16 +44,6 @@ class _StudentShellState extends State<StudentShell> {
           BottomNavigationBarItem(icon: Icon(Icons.note), label: 'Notes'),
         ],
       ),
-      floatingActionButton: _selectedIndex == 3
-          ? FloatingActionButton(
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Add note - Coming Soon')),
-          );
-        },
-        child: const Icon(Icons.add),
-      )
-          : null,
       drawer: Drawer(
         child: ListView(
           children: [
