@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/local_store.dart';
 import '../models/study_task.dart';
 import '../state/study_controller.dart';
 
@@ -182,7 +181,7 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
                       child: ElevatedButton(
                         onPressed: task == null
                             ? _addTask
-                            : () => _updateTask(task!),
+                            : () => _updateTask(task),
                         child: Text(task == null ? 'Add' : 'Save'),
                       ),
                     ),
@@ -202,7 +201,6 @@ class _StudyTasksScreenState extends State<StudyTasksScreen> {
     return Consumer<StudyController>(
       builder: (context, controller, child) {
         return Scaffold(
-          appBar: AppBar(title: const Text('Study Tasks')),
           body: controller.tasks.isEmpty
               ? _buildEmptyState()
               : _buildTasksList(controller.tasks),

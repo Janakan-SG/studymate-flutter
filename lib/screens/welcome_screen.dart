@@ -60,7 +60,6 @@ class WelcomeScreen extends StatelessWidget {
                             width: double.infinity,
                             fit: BoxFit.contain,
                             errorBuilder: (context, error, stackTrace) {
-                              // Shown only until welcome_hero.png is added.
                               return const Icon(
                                 Icons.auto_stories_rounded,
                                 size: 150,

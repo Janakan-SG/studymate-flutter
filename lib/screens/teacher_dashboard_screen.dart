@@ -159,21 +159,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Teacher Dashboard'),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadSubjects,
-          ),
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: _confirmLogout,
-          ),
-        ],
-      ),
+      backgroundColor: AppTheme.brandBg,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showSubjectForm(),
         icon: const Icon(Icons.add),
@@ -181,64 +167,70 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         backgroundColor: AppTheme.brandPurple,
         foregroundColor: Colors.white,
       ),
-      body: RefreshIndicator(
-        onRefresh: _loadSubjects,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-          children: [
-            _TeacherHeader(teacher: widget.teacher),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.menu_book,
-                    label: 'Subjects',
-                    value: '${_subjects.length}',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.cloud_upload,
-                    label: 'Uploaded',
-                    value: _formatSize(totalBytes),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                const Text(
-                  'My Subjects',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.brandPurple.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '${_subjects.length}',
-                    style: const TextStyle(
-                      color: AppTheme.brandPurple,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _loadSubjects,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
+            children: [
+              _TeacherHeader(
+                teacher: widget.teacher,
+                onRefresh: _loadSubjects,
+                onLogout: _confirmLogout,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      icon: Icons.menu_book,
+                      label: 'Subjects',
+                      value: '${_subjects.length}',
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ..._buildSubjectSection(),
-          ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _StatCard(
+                      icon: Icons.cloud_upload,
+                      label: 'Uploaded',
+                      value: _formatSize(totalBytes),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  const Text(
+                    'My Subjects',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.brandPurple.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '${_subjects.length}',
+                      style: const TextStyle(
+                        color: AppTheme.brandPurple,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ..._buildSubjectSection(),
+            ],
+          ),
         ),
       ),
     );
@@ -313,58 +305,87 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
 
 class _TeacherHeader extends StatelessWidget {
   final TeacherProfile teacher;
+  final VoidCallback onRefresh;
+  final VoidCallback onLogout;
 
-  const _TeacherHeader({required this.teacher});
+  const _TeacherHeader({
+    required this.teacher,
+    required this.onRefresh,
+    required this.onLogout,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppTheme.brandPurple, AppTheme.brandLilac],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 30,
-            backgroundColor: Colors.white,
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Image.asset('assets/images/app_logo.png'),
+    return Row(
+      children: [
+        Image.asset('assets/images/app_logo.png', width: 46, height: 46),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Container(
+            height: 62,
+            padding: const EdgeInsets.only(left: 14, right: 4),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFC0B8CE),
+                  Color(0xFF8A6BB2),
+                  Color(0xFF6A4C93),
+                ],
+                stops: [0.0, 0.5, 1.0],
+              ),
+              borderRadius: BorderRadius.circular(16),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  'Welcome, ${teacher.name}!',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Teacher Dashboard',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        'Welcome, ${teacher.name}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          height: 1.2,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Teacher ID: ${teacher.teacherId}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                IconButton(
+                  tooltip: 'Refresh',
+                  onPressed: onRefresh,
+                  icon: const Icon(
+                    Icons.refresh,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
-                Text(
-                  'Subject: ${teacher.subjectArea}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                IconButton(
+                  tooltip: 'Sign out',
+                  onPressed: onLogout,
+                  icon: const Icon(Icons.logout, color: Colors.white, size: 20),
                 ),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

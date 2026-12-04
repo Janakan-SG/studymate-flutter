@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
 
-import '../data/local_store.dart';
 import '../models/study_subject.dart';
 import '../state/study_controller.dart';
 
@@ -14,7 +13,6 @@ class MyFilesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My Files')),
       body: Consumer<StudyController>(
         builder: (context, controller, child) {
           final downloads = controller.downloads;

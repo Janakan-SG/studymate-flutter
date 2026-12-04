@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/study_subject.dart';
 import '../state/study_controller.dart';
 import 'subject_detail_screen.dart';
 
@@ -46,7 +45,6 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
     final controller = context.watch<StudyController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Search Subjects')),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Column(
@@ -70,7 +68,7 @@ class _SubjectSearchScreenState extends State<SubjectSearchScreen> {
                         child: TextField(
                           controller: _teacherIdController,
                           decoration: const InputDecoration(
-                            hintText: 'Optional Teacher ID',
+                            hintText: 'Teacher ID',
                             prefixIcon: Icon(Icons.person_outline),
                           ),
                         ),

@@ -337,6 +337,12 @@ class StudyController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Leaves student browsing and returns to the welcome screen.
+  void exitStudentMode() {
+    studentMode = false;
+    notifyListeners();
+  }
+
   String _newId() =>
       _cloudService?.newLocalId() ??
       '${DateTime.now().microsecondsSinceEpoch}_${notes.length + tasks.length}';

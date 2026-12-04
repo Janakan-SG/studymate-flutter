@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_theme.dart';
-import 'models/teacher_profile.dart';
 import 'screens/student_shell.dart';
 import 'screens/teacher_dashboard_screen.dart';
 import 'screens/welcome_screen.dart';

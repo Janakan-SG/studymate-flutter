@@ -1,9 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/local_store.dart';
 import '../models/study_note.dart';
 import '../state/study_controller.dart';
 
@@ -195,7 +192,6 @@ class _StudyNotesScreenState extends State<StudyNotesScreen> {
     return Consumer<StudyController>(
       builder: (context, controller, child) {
         return Scaffold(
-          appBar: AppBar(title: const Text('Study Notes')),
           body: controller.notes.isEmpty
               ? _buildEmptyState()
               : _buildNotesList(controller.notes),
@@ -246,7 +242,10 @@ class _StudyNotesScreenState extends State<StudyNotesScreen> {
           child: Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: ListTile(
-              leading: const Icon(Icons.note, color: Color(0xFF6A4C93)),
+              leading: const Icon(
+                Icons.note_alt_outlined,
+                color: Color(0xFF6A4C93),
+              ),
               title: Text(
                 note.title,
                 style: const TextStyle(fontWeight: FontWeight.bold),
